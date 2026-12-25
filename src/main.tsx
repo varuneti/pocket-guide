@@ -121,7 +121,8 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
     const id = setTimeout(() => setMsg(null), 3500);
     return () => { clearTimeout(id); box.hidePopover?.(); };
   }, [msg]);
-  useEffect(() => startUpdates(toast), []);
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => startUpdates(toast, () => setFresh(true)), []);
 
   const events = useMemo(() => eventsFor(trip, person), [trip, person]);
   const today = nowState(trip, events, now, choice).view.day;
@@ -151,6 +152,7 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
       {tab === 'days' && <Days key={person} c={c} day={day} setDay={setDay} today={today} />}
       {tab === 'bookings' && <Bookings c={c} />}
       {tab === 'city' && <CityInfo c={c} city={city} setCity={setCity} />}
+      {fresh && <button class="fresh" onClick={() => location.reload()}>A new version is ready. <b>Update</b></button>}
       <nav aria-label="Main">
         {TABS.map(([id, icon, label]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}><Icon n={icon} s={24} />{label}</button>)}
       </nav>

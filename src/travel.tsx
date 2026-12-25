@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Ctx } from './ui';
 import type { Ev } from './plan';
 import { Icon } from './icons';
+import { holdUpdates, updateWaiting } from './update';
 import { TicketError, addTicket, removeTicket, useTickets, type Ticket } from './tickets';
 
 /** Opens the app a trip was booked with. Phones without it land on that company's site. */
@@ -21,22 +22,27 @@ export function Tickets({ e }: { e: Ev }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  useEffect(() => {
+    const el = input.current, done = () => holdUpdates(false);
+    el?.addEventListener('cancel', done);
+    return () => { el?.removeEventListener('cancel', done); done(); };
+  }, [!list]);
   if (!takesTicket(e) || !list) return null;
   const add = async (files: File[]) => {
     setBusy(true); setErr('');
     try { for (const f of files) await addTicket(e.id, f); }
-    catch (x) { setErr(x instanceof TicketError ? x.message : 'Could not add that file. Try again.'); }
-    setBusy(false);
+    catch (x) { setErr(x instanceof TicketError ? x.message : updateWaiting() ? 'The app has a new version. Close this, tap Update, then add it again.' : 'Could not add that file. Try again.'); }
+    setBusy(false); holdUpdates(false);
   };
   return (
     <section class="tickets">
       {list.map((t, n) => <TicketButton key={t.id} t={t} label={list.length > 1 ? `Show ticket ${n + 1}` : 'Show ticket'} />)}
-      <button class="plain wide" disabled={busy} onClick={() => input.current!.click()}>
+      <button class="plain wide" disabled={busy} onClick={() => { holdUpdates(true); input.current!.click(); }}>
         <Icon n="plus" />{busy ? 'Adding…' : list.length ? 'Add another ticket' : 'Add your ticket'}
       </button>
       <input ref={input} type="file" hidden multiple accept="application/pdf,image/png,image/jpeg" aria-label="Ticket file" onChange={(ev) => {
         const files = [...ev.currentTarget.files!]; ev.currentTarget.value = '';
-        if (files.length) void add(files);
+        if (files.length) void add(files); else holdUpdates(false);
       }} />
       <p role="status" class={err ? 'err' : 'small'}>{err || 'A PDF or a picture. Saved on this phone only, and it opens offline.'}</p>
     </section>

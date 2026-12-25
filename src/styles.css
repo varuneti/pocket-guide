@@ -209,3 +209,5 @@ textarea { width: 100%; min-height: 84px; padding: 12px 14px; border-radius: 14p
 .pages.big img { width: 230%; }
 .pages > .wide, .sure { position: sticky; left: 0; }
 .sure { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fresh { padding: 0 16px; text-align: center; position: fixed; z-index: 4; left: 16px; right: 16px; bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 10px); min-height: 50px; border-radius: 14px; background: var(--text); color: var(--ink); box-shadow: 0 6px 24px rgb(0 0 0 / .4); }
+.fresh b { text-decoration: underline; text-underline-offset: 3px; }
