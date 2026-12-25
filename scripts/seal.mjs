@@ -34,7 +34,7 @@ trip.days.forEach((d) => add(d.date));
 (trip.links ?? []).forEach((l) => { add(l.url); add(l.url.split('/d/')[1]?.split('/')[0]); });
 Object.values(trip.apps ?? {}).forEach((a) => { add(a.name); add(a.open); add(a.store); });
 (trip.emergency?.missions ?? []).forEach((m) => { add(m.country); add(m.address); add(m.phone); add(m.afterHours); });
-const generic = new Set(['lunch', 'dinner', 'brunch', 'coffee', 'home', 'alarm', 'security', 'forum']);
+const generic = new Set(['lunch', 'dinner', 'brunch', 'coffee', 'home', 'alarm', 'security', 'forum', 'free']);
 // The PDF library is public code with words of its own, so only what is not in its source counts there.
 const library = ['pdf.min.mjs', 'pdf.worker.min.mjs'].map((f) => readFileSync(`node_modules/pdfjs-dist/legacy/build/${f}`, 'utf8').toLowerCase()).join('\n');
 const leaks = [];
