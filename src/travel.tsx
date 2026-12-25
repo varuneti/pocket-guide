@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Ctx } from './ui';
 import type { Ev } from './plan';
+import { checkInAt, openCheckIns } from './plan';
+import { clock, countdown, dateIn, dayLabel } from './time';
+import * as local from './local';
 import { Icon } from './icons';
 import { holdUpdates, updateWaiting } from './update';
 import { TicketError, addTicket, removeTicket, useTickets, type Ticket } from './tickets';
@@ -13,6 +16,47 @@ export function AppLink({ e, c }: { e: Ev; c: Ctx }) {
     {apps.map((a) => <a class="plain wide" key={a.name} href={a.open} target="_blank" rel="noopener noreferrer"><Icon n="plane" />Open the {a.name} app</a>)}
     <a class="other" href={apps[0].store} target="_blank" rel="noopener noreferrer">Did not open? Find {apps.length > 1 ? apps[0].name : 'it'} in the App Store</a>
   </div>;
+}
+
+const checkedIn = (e: Ev) => local.isDone('checkin:' + e.id);
+const setCheckedIn = (e: Ev, on: boolean, c: Ctx) => {
+  if (!local.setDone('checkin:' + e.id, on)) c.toast('This phone would not save that.');
+};
+function CheckInButtons({ e, c }: { e: Ev; c: Ctx }) {
+  const app = c.trip.apps?.[checkInAt(e, c.now)!.rule.app];
+  return <div class="pair">
+    {app && <a class="pick" href={app.open} target="_blank" rel="noopener noreferrer">Open {app.name}</a>}
+    <button class="plain" onClick={() => setCheckedIn(e, true, c)}><Icon n="check" />Checked in</button>
+  </div>;
+}
+
+/** On the Now screen: one card per flight whose check-in is open, until it is ticked off. */
+export function CheckInReminders({ c }: { c: Ctx }) {
+  local.useLocal();
+  return <>{openCheckIns(c.events, c.now).filter((e) => !checkedIn(e)).map((e) => (
+    <section class="card checkin" key={e.id}>
+      <button class="hit" onClick={() => c.open(e)}>
+        <p class="eyebrow">Check in now</p>
+        <h2>{e.title}</h2>
+        <p>Leaves {dayLabel(dateIn(e.start, e.startZone))} at {clock(e.start, e.startZone)}, in {countdown(e.start - c.now)}</p>
+      </button>
+      <CheckInButtons e={e} c={c} />
+    </section>
+  ))}</>;
+}
+
+/** On the flight itself: when check-in opens, or whether it is done. */
+export function CheckInStatus({ e, c }: { e: Ev; c: Ctx }) {
+  local.useLocal();
+  const x = checkInAt(e, c.now);
+  if (!x) return null;
+  if (checkedIn(e)) return <div class="checkin-line"><p class="chip booked"><Icon n="check" s={16} />Checked in</p>{x.state !== 'closed' && <button class="plain" onClick={() => setCheckedIn(e, false, c)}>Undo</button>}</div>;
+  if (x.state === 'closed') return null;
+  return <section class="checkin-box">
+    {x.state === 'open'
+      ? <><p><b>Online check-in is open.</b> {x.rule.note}</p><CheckInButtons e={e} c={c} /></>
+      : <p><b>Check-in opens {dayLabel(dateIn(x.opens, e.startZone))} at {clock(x.opens, e.startZone)}</b>{e.flight ? ` ${e.flight.from.city} time` : ''}. {x.rule.note} A reminder will show on Now.</p>}
+  </section>;
 }
 
 export const takesTicket = (e: Ev) => !!(e.flight || e.item?.transport || e.item?.ticket);

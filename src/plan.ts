@@ -1,4 +1,4 @@
-import type { Code, Flight, Item, Kind, Status, Trip } from './types';
+import type { CheckIn, Code, Flight, Item, Kind, Status, Trip } from './types';
 import { dateIn, hourIn, toInstant } from './time';
 
 /** One thing on the timeline: a schedule item or a flight, at real instants. */
@@ -106,3 +106,14 @@ export const mapUrl = (q: string, app: 'apple' | 'google') =>
   app === 'google'
     ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`
     : `https://maps.apple.com/?daddr=${encodeURIComponent(q)}`;
+
+export type CheckInState = 'early' | 'open' | 'closed';
+/** Where online check-in stands for a flight, or null when nothing is known about it. */
+export function checkInAt(e: Ev, now: number): { rule: CheckIn; opens: number; state: CheckInState } | null {
+  const rule = e.flight?.checkIn ?? e.item?.checkIn;
+  if (!rule) return null;
+  const opens = e.start - rule.opens * HOUR;
+  return { rule, opens, state: now < opens ? 'early' : now < e.start - rule.closes * HOUR ? 'open' : 'closed' };
+}
+/** Flights to check in for right now, soonest first. */
+export const openCheckIns = (evs: Ev[], now: number) => evs.filter((e) => checkInAt(e, now)?.state === 'open');

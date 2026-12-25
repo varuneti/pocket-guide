@@ -6,7 +6,7 @@ import { codesFor, destinations, mapUrl } from './plan';
 import { Icon, kindIcon, type IconName } from './icons';
 import { clock, dayLabel, span } from './time';
 import { Mine } from './extras';
-import { AppLink, Tickets } from './travel';
+import { AppLink, CheckInStatus, Tickets } from './travel';
 import * as store from './store';
 
 export interface Ctx {
@@ -87,6 +87,7 @@ export function Detail({ e, c, onClose }: { e: Ev; c: Ctx; onClose(): void }) {
       {f ? <FlightRoute e={e} /> : <p class="time">{when(e, c.trip)}{i?.suggested ? ', suggested' : ''}</p>}
       <Chip status={e.status} note={i?.statusNote} />
       <Notices e={e} />
+      <CheckInStatus e={e} c={c} />
       <Tickets e={e} />
       <AppLink e={e} c={c} />
       {i?.price && <p class="fact"><small>Price</small><b>{i.price}</b></p>}

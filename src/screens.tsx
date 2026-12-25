@@ -3,7 +3,7 @@ import type { Ctx } from './ui';
 import { Chip, Copy, Directions, FlightRoute, Notices, eventIcon, when } from './ui';
 import { Icon } from './icons';
 import { RowMarks } from './extras';
-import { TicketButtons } from './travel';
+import { CheckInReminders, TicketButtons } from './travel';
 import type { Ev, Split, View } from './plan';
 import { codesFor, endOf, mapUrl, missingFlights, nowState, withOption } from './plan';
 import { clock, countdown, dateIn, dayLabel, dayName, toInstant } from './time';
@@ -18,6 +18,7 @@ export function Now({ c }: { c: Ctx }) {
   return (
     <main class="now">
       {reminders.map((r) => <p class="notice warning" key={r.text}><Icon n="bang" /><span>{r.text}</span></p>)}
+      <CheckInReminders c={c} />
       {missing.map((m) => <Missing key={m.text} text={m.text} />)}
       {split ? <SplitNow split={split} c={c} /> : <OneNow view={view} evs={evs} c={c} />}
     </main>
