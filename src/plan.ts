@@ -115,5 +115,6 @@ export function checkInAt(e: Ev, now: number): { rule: CheckIn; opens: number; s
   const opens = e.start - rule.opens * HOUR;
   return { rule, opens, state: now < opens ? 'early' : now < e.start - rule.closes * HOUR ? 'open' : 'closed' };
 }
-/** Flights to check in for right now, soonest first. */
-export const openCheckIns = (evs: Ev[], now: number) => evs.filter((e) => checkInAt(e, now)?.state === 'open');
+/** Flights to check in for now, soonest first. Some airlines open weeks ahead, which is too early to nag. */
+export const openCheckIns = (evs: Ev[], now: number) =>
+  evs.filter((e) => checkInAt(e, now)?.state === 'open' && now >= e.start - 30 * HOUR);
