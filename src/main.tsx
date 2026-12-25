@@ -8,6 +8,7 @@ import { clock, toInstant } from './time';
 import { Icon, type IconName } from './icons';
 import { Detail, Sheet, useClock, type Ctx } from './ui';
 import { Bookings, CityInfo, Days, Now } from './screens';
+import { Emergency, Links, NotesList } from './extras';
 import { startUpdates } from './update';
 import * as store from './store';
 
@@ -108,6 +109,7 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
   const [maps, setMapsState] = useState<'apple' | 'google'>(store.get('maps') === 'google' ? 'google' : 'apple');
   const [detail, setDetail] = useState<Ev | null>(null);
   const [settings, setSettings] = useState(false);
+  const [extra, setExtra] = useState<'emergency' | 'notes' | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const toast = (t: string) => setMsg(t);
   useEffect(() => { if (!msg) return; const id = setTimeout(() => setMsg(null), 3500); return () => clearTimeout(id); }, [msg]);
@@ -126,7 +128,7 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
   const name = trip.people.find((p) => p.id === person)!.name;
 
   const c: Ctx = {
-    trip, person, now, events, choice, maps, toast, open: setDetail,
+    trip, person, now, events, choice, maps, toast, open: setDetail, showEmergency: () => setExtra('emergency'),
     showCity: (id) => { setTab('city'); setCity(id); window.scrollTo(0, 0); },
     setChoice: (o) => { store.set('choice', o); setChoiceState(o); },
   };
@@ -144,9 +146,16 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
       <nav aria-label="Main">
         {TABS.map(([id, icon, label]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}><Icon n={icon} s={24} />{label}</button>)}
       </nav>
+      {extra === 'emergency' && <Sheet label="Emergency" onClose={() => setExtra(null)}><Emergency c={c} city={(tab === 'city' ? city : here?.id) ?? ''} /></Sheet>}
+      {extra === 'notes' && <Sheet label="Your notes" onClose={() => setExtra(null)}><h2>Your notes</h2><NotesList c={c} /></Sheet>}
       {detail && <Detail e={detail} c={c} onClose={() => setDetail(null)} />}
       {settings && (
         <Sheet label="Settings" onClose={() => setSettings(false)}>
+          <div class="shortcuts">
+            {trip.emergency && <button class="plain" onClick={() => setExtra('emergency')}><Icon n="phone" />Emergency</button>}
+            <button class="plain" onClick={() => setExtra('notes')}><Icon n="note" />Your notes</button>
+          </div>
+          <Links c={c} />
           <h2>You are</h2>
           <div class="people">{trip.people.map((p) => <button key={p.id} aria-pressed={p.id === person} onClick={() => { setPerson(p.id); setDay(null); }}>{p.name}</button>)}</div>
           <h2>Open directions in</h2>

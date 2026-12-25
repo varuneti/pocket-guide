@@ -11,6 +11,8 @@ An offline, installable guide. The content is encrypted in the browser bundle an
 
 Phones pick the change up the next time the app opens with signal.
 
+Keep each item's `id` when you edit it, and give new items a new one. Checkmarks and notes are stored on each phone under that id.
+
 Keep your own backup of `private/`. It is never uploaded here.
 
 `npm run build && npm run preview` serves the result locally. Fonts are under the SIL Open Font License, see `src/fonts/`.

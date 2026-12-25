@@ -2,6 +2,7 @@ import { useLayoutEffect, useEffect, useRef, useState } from 'preact/hooks';
 import type { Ctx } from './ui';
 import { Chip, Copy, Directions, FlightRoute, Notices, eventIcon, when } from './ui';
 import { Icon } from './icons';
+import { RowMarks } from './extras';
 import type { Ev, Split, View } from './plan';
 import { codesFor, endOf, mapUrl, missingFlights, nowState, withOption } from './plan';
 import { clock, countdown, dateIn, dayLabel, dayName, toInstant } from './time';
@@ -176,6 +177,7 @@ function Row({ e, c, on, past }: { e: Ev; c: Ctx; on: boolean; past: boolean }) 
           {e.item?.suggested && <small>Suggested time, not from the itinerary</small>}
           <Chip status={e.status} note={e.status === 'booked' ? undefined : e.item?.statusNote} />
           {e.item?.check && e.status !== 'check' && <small class="ask"><Icon n="ask" s={14} />Check before going</small>}
+          <RowMarks id={e.id} />
         </span>
       </button>
     </li>
@@ -296,6 +298,7 @@ export function CityInfo({ c, city, setCity }: { c: Ctx; city: string; setCity(i
         {s.notes && <p class="notes">{s.notes}</p>}
         <Stay c={c} place={s.place} />
       </section>
+      {c.trip.emergency && <button class="plain wide" onClick={c.showEmergency}><Icon n="phone" />Emergency numbers</button>}
       <Info t="Heads-up" b={x.headsUp} /><Info t="Getting around" b={x.gettingAround} /><Info t="Daylight" b={x.daylight} />
       {x.more.map((m) => <Info key={m.title} t={m.title} b={m.text} />)}
       <section class="info"><h2>Backup picks</h2><ul>{x.backups.map((b) => <li key={b}>{b}</li>)}</ul></section>

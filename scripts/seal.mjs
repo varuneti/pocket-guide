@@ -31,6 +31,8 @@ trip.items.forEach((i) => { add(i.title); add(i.phone); add(i.price); (i.codes ?
 trip.flights.forEach((f) => { add(f.number); add(f.number.replace(' ', '')); add(f.code); add(f.from.city); });
 trip.cities.forEach((x) => { add(x.name); add(x.stay.doorCode); add(x.stay.wifiName); add(x.stay.wifiPassword); });
 trip.days.forEach((d) => add(d.date));
+(trip.links ?? []).forEach((l) => { add(l.url); add(l.url.split('/d/')[1]?.split('/')[0]); });
+(trip.emergency?.missions ?? []).forEach((m) => { add(m.country); add(m.address); add(m.phone); add(m.afterHours); });
 const generic = new Set(['lunch', 'dinner', 'brunch', 'coffee', 'home', 'alarm', 'security', 'forum']);
 const leaks = [];
 for (const f of walk(dist)) {

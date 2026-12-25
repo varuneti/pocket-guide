@@ -177,3 +177,23 @@ input { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; bor
   @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Checkmarks, notes, emergency card and shared sheets. */
+.mine { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.mine label { font-weight: 650; }
+.is-done { color: var(--ok); border-color: currentColor; }
+textarea { width: 100%; min-height: 84px; padding: 12px 14px; border-radius: 14px; border: 1px solid #6d6575; background: var(--ground); color: var(--text); font: inherit; font-size: 18px; resize: vertical; }
+/* Leave the space above the keyboard to the note. */
+.sheet:has(textarea:focus) .foot { position: static; }
+.done, .note-line { display: flex; gap: 5px; align-items: flex-start; }
+.done svg, .note-line svg { margin-top: 3px; }
+.done { color: var(--ok); font-weight: 650; }
+.note-line span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sos { display: flex; gap: 14px; align-items: center; min-height: 72px; padding: 12px 18px; border-radius: 16px; background: var(--bad); color: var(--ink); }
+.sos span { display: grid; } .sos b { font: 700 25px/1.2 Display; }
+.mission { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.locals { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+.call { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 12px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.call span { display: grid; min-width: 0; }

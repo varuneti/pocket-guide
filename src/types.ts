@@ -26,6 +26,14 @@ export interface City {
   food?: { meal: string; ideas: string[] }[];
 }
 export interface Option { id: string; tab: string; facts: [string, string][] }
+export interface Mission {
+  city: string; country: string; name: string; address: string;
+  phone: string; afterHours: string; note?: string; local: { label: string; phone: string }[];
+}
+export interface EmergencyInfo {
+  number: string; numberText: string; missions: Mission[];
+  helpline: { label: string; phone: string; note: string }; source: string;
+}
 export interface Trip {
   title: string; timezone: string;
   people: { id: string; name: string }[];
@@ -37,4 +45,6 @@ export interface Trip {
   flights: Flight[];
   places: Record<string, Place>;
   items: Item[];
+  emergency?: EmergencyInfo;
+  links?: { label: string; url: string }[];
 }
