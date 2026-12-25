@@ -1,7 +1,7 @@
 import { useLayoutEffect, useEffect, useRef, useState } from 'preact/hooks';
 import type { Ctx } from './ui';
 import { Chip, Copy, Directions, FlightRoute, Notices, eventIcon, when } from './ui';
-import { Icon, type IconName } from './icons';
+import { Icon } from './icons';
 import type { Ev, Split, View } from './plan';
 import { codesFor, endOf, mapUrl, missingFlights, nowState, withOption } from './plan';
 import { clock, countdown, dateIn, dayLabel, dayName, toInstant } from './time';
@@ -206,7 +206,7 @@ function Options({ c, tab, setTab }: { c: Ctx; tab: string; setTab(t: string): v
 /** Items after midnight sit under the night before, so say which date they really fall on. */
 const night = (e: Ev, c: Ctx) => { const d = dateIn(e.start, c.trip.timezone); return d === e.day ? '' : `, after midnight (${dayLabel(d)})`; };
 type Filter = 'all' | 'travel' | 'stays' | 'food' | 'activities';
-const FILTERS: [Filter, string, IconName | null][] = [['all', 'All', null], ['travel', 'Travel', 'plane'], ['stays', 'Stays', 'stay'], ['food', 'Food', 'food'], ['activities', 'Activities', 'ticket']];
+const FILTERS: [Filter, string][] = [['all', 'All'], ['travel', 'Travel'], ['stays', 'Stays'], ['food', 'Food'], ['activities', 'Activities']];
 const group = (e: Ev): Filter => (e.kind === 'travel' ? 'travel' : e.kind === 'food' ? 'food' : e.kind === 'stay' ? 'stays' : 'activities');
 
 export function Bookings({ c }: { c: Ctx }) {
@@ -231,7 +231,7 @@ export function Bookings({ c }: { c: Ctx }) {
     <main>
       <h1>Bookings</h1>
       <div class="filters" role="group" aria-label="Show">
-        {FILTERS.map(([id, label, icon]) => <button key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); window.scrollTo(0, 0); }}>{icon && <Icon n={icon} s={18} />}{label}</button>)}
+        {FILTERS.map(([id, label]) => <button key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); window.scrollTo(0, 0); }}>{label}</button>)}
       </div>
       {(todo.length > 0 || miss.length > 0) && <section class="todo">
         <h2>Still to sort out</h2>
