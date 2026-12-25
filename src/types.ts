@@ -8,6 +8,8 @@ export interface Item {
   option?: string; people?: string[]; price?: string; codes?: Code[]; phone?: string;
   check?: string; alert?: string; suggested?: boolean;
   transport?: 'train' | 'flight'; transportTo?: string; app?: string;
+  /** Offer the ticket button on something that is neither a train nor a flight. */
+  ticket?: boolean;
 }
 export interface Airport { code: string; city: string; terminal: string; tz: string }
 export interface Flight {

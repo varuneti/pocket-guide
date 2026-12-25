@@ -14,7 +14,7 @@ export function AppLink({ e, c }: { e: Ev; c: Ctx }) {
   </div>;
 }
 
-export const takesTicket = (e: Ev) => !!(e.flight || e.item?.transport);
+export const takesTicket = (e: Ev) => !!(e.flight || e.item?.transport || e.item?.ticket);
 
 export function Tickets({ e }: { e: Ev }) {
   const list = useTickets(e.id);

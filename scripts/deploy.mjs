@@ -1,4 +1,5 @@
-// Pushes dist/ (encrypted output only) to the gh-pages branch.
+// Replaces the gh-pages branch with dist/ (encrypted output only) as a single commit,
+// so the branch never keeps older versions of the data.
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,12 +13,13 @@ if (!existsSync('dist/data.json') || !existsSync('dist/sw.js')) { console.error(
 const dir = mkdtempSync(join(tmpdir(), 'pages-'));
 try {
   git(['fetch', 'origin', 'gh-pages']);
-  git(['worktree', 'add', '--detach', dir, 'FETCH_HEAD']);
+  const live = git(['rev-parse', 'FETCH_HEAD']);
+  git(['worktree', 'add', '--detach', dir, live]);
   for (const f of readdirSync(dir)) if (f !== '.git') rmSync(join(dir, f), { recursive: true });
   cpSync('dist', dir, { recursive: true });
   git(['add', '-A'], dir);
-  git(['commit', '-m', process.env.PUBLISH_MESSAGE || 'Publish'], dir);
-  git(['push', 'origin', 'HEAD:gh-pages'], dir);
+  const commit = git(['commit-tree', git(['write-tree'], dir), '-m', process.env.PUBLISH_MESSAGE || 'Publish'], dir);
+  git(['push', `--force-with-lease=gh-pages:${live}`, 'origin', `${commit}:refs/heads/gh-pages`], dir);
   console.log('Published. GitHub usually takes a minute or two to serve it.');
 } finally {
   git(['worktree', 'remove', '--force', dir]);
