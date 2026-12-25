@@ -4,13 +4,13 @@ import type { Ev } from './plan';
 import { Icon } from './icons';
 import { TicketError, addTicket, removeTicket, useTickets, type Ticket } from './tickets';
 
-/** Opens the airline's own app. Phones without it land on the airline's site. */
+/** Opens the app a trip was booked with. Phones without it land on that company's site. */
 export function AppLink({ e, c }: { e: Ev; c: Ctx }) {
-  const app = c.trip.apps?.[e.item?.app ?? e.flight?.app ?? ''];
-  if (!app) return null;
+  const apps = (e.item?.app ?? e.flight?.app ?? []).flatMap((id) => c.trip.apps?.[id] ?? []);
+  if (!apps.length) return null;
   return <div class="applink">
-    <a class="plain wide" href={app.open} target="_blank" rel="noopener noreferrer"><Icon n="plane" />Open the {app.name} app</a>
-    <a class="other" href={app.store} target="_blank" rel="noopener noreferrer">Did not open? Find it in the App Store</a>
+    {apps.map((a) => <a class="plain wide" key={a.name} href={a.open} target="_blank" rel="noopener noreferrer"><Icon n="plane" />Open the {a.name} app</a>)}
+    <a class="other" href={apps[0].store} target="_blank" rel="noopener noreferrer">Did not open? Find {apps.length > 1 ? apps[0].name : 'it'} in the App Store</a>
   </div>;
 }
 

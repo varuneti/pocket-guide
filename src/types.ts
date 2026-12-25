@@ -7,7 +7,9 @@ export interface Item {
   type: Kind; status: Status; statusNote?: string; places: string[]; tier: string[];
   option?: string; people?: string[]; price?: string; codes?: Code[]; phone?: string;
   check?: string; alert?: string; suggested?: boolean;
-  transport?: 'train' | 'flight'; transportTo?: string; app?: string;
+  transport?: 'train' | 'flight'; transportTo?: string;
+  /** Keys into `apps`, the one it was booked with first. */
+  app?: string[];
   /** Offer the ticket button on something that is neither a train nor a flight. */
   ticket?: boolean;
 }
@@ -15,7 +17,7 @@ export interface Airport { code: string; city: string; terminal: string; tz: str
 export interface Flight {
   id: string; people: string[]; day: string; airline: string; number: string;
   from: Airport; to: Airport; depart: string; arrive: string; status: Status;
-  code: string; notes?: string; warning?: string; app?: string;
+  code: string; notes?: string; warning?: string; app?: string[];
 }
 export interface Stay {
   place: string; checkIn: string; checkOut: string; checkInTime: string; checkOutTime: string;
