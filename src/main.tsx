@@ -127,6 +127,7 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
 
   const c: Ctx = {
     trip, person, now, events, choice, maps, toast, open: setDetail,
+    showCity: (id) => { setTab('city'); setCity(id); window.scrollTo(0, 0); },
     setChoice: (o) => { store.set('choice', o); setChoiceState(o); },
   };
   return (

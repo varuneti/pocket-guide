@@ -6,8 +6,8 @@
   "scope": "/pocket-guide/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#15131a",
-  "theme_color": "#15131a",
+  "background_color": "#1b1629",
+  "theme_color": "#1b1629",
   "icons": [
     { "src": "/pocket-guide/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/pocket-guide/icon-512.png", "sizes": "512x512", "type": "image/png" }

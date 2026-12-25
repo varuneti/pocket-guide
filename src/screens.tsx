@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useEffect, useRef, useState } from 'preact/hooks';
 import type { Ctx } from './ui';
 import { Chip, Copy, Directions, FlightRoute, Notices, eventIcon, when } from './ui';
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
 import type { Ev, Split, View } from './plan';
 import { codesFor, endOf, mapUrl, missingFlights, nowState, withOption } from './plan';
 import { clock, countdown, dateIn, dayLabel, dayName, toInstant } from './time';
@@ -65,6 +65,9 @@ function OneNow({ view, evs, c }: { view: View; evs: Ev[]; c: Ctx }) {
         <Directions c={c} e={next} wide />
       </section>
     )}
+    {pre && <section class="card"><p class="eyebrow">Five stops ahead</p><div class="stops">
+      {c.trip.cities.map((x) => <button key={x.id} style={`--accent:${x.accent}`} onClick={() => c.showCity(x.id)}>{x.name.split(' ')[0]}</button>)}
+    </div></section>}
     {later && (
       <section class="card later">
         <button class="hit" onClick={() => c.open(later)}>
@@ -118,8 +121,13 @@ export function Days({ c, day, setDay, today }: { c: Ctx; day: string; setDay(d:
   const isOpt = c.trip.options.days.includes(day);
   const [tab, setTab] = useState(c.choice ?? c.trip.options.list[0].id);
   useEffect(() => { if (c.choice) setTab(c.choice); }, [c.choice]);
-  useEffect(() => {
-    strip.current?.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const opened = useRef(false);
+  useLayoutEffect(() => {
+    // Move only the strip, and glide unless the screen has just opened.
+    const s = strip.current!, b = s.querySelector<HTMLElement>('[aria-current]')!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    s.scrollTo({ left: b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2, behavior: opened.current && !calm ? 'smooth' : 'auto' });
+    opened.current = true;
     const now = day === today && document.querySelector('.timeline .is-now');
     if (now) now.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
   }, [day]);
@@ -141,6 +149,7 @@ export function Days({ c, day, setDay, today }: { c: Ctx; day: string; setDay(d:
           );
         })}
       </div>
+      <div class="dayview" key={day}>
       <h1>{info.title}</h1>
       {miss.map((m) => <Missing key={m.text} text={m.text} />)}
       {reminders.map((r) => <p class="notice warning" key={r.text}><Icon n="bang" /><span>{r.text}</span></p>)}
@@ -148,7 +157,8 @@ export function Days({ c, day, setDay, today }: { c: Ctx; day: string; setDay(d:
       <ol class="timeline">
         {list.map((e) => <Row key={e.id} e={e} c={c} on={e === cur} past={endOf(evs, e) <= c.now} />)}
       </ol>
-      {!list.length && !miss.length && <p class="lead">Nothing on the plan for you today.</p>}
+      {!list.length && !miss.length && <p class="lead">Nothing on the plan for you this day.</p>}
+      </div>
     </main>
   );
 }
@@ -195,24 +205,34 @@ function Options({ c, tab, setTab }: { c: Ctx; tab: string; setTab(t: string): v
 /* ---------- Bookings ---------- */
 /** Items after midnight sit under the night before, so say which date they really fall on. */
 const night = (e: Ev, c: Ctx) => { const d = dateIn(e.start, c.trip.timezone); return d === e.day ? '' : `, after midnight (${dayLabel(d)})`; };
+type Filter = 'all' | 'travel' | 'stays' | 'food' | 'activities';
+const FILTERS: [Filter, string, IconName | null][] = [['all', 'All', null], ['travel', 'Travel', 'plane'], ['stays', 'Stays', 'stay'], ['food', 'Food', 'food'], ['activities', 'Activities', 'ticket']];
+const group = (e: Ev): Filter => (e.kind === 'travel' ? 'travel' : e.kind === 'food' ? 'food' : e.kind === 'stay' ? 'stays' : 'activities');
+
 export function Bookings({ c }: { c: Ctx }) {
+  const [filter, setFilter] = useState<Filter>('all');
+  const show = (f: Filter) => filter === 'all' || filter === f;
   const seen = new Set<string>();
   const evs = c.events.filter((e) => {
     if (c.choice && e.option && e.option !== c.choice) return false;
+    if (!show(group(e))) return false;
     const k = e.title + e.start; if (seen.has(k)) return false; seen.add(k); return true;
   });
   const todo = evs.filter((e) => !e.item?.alert && ['action', 'warning', 'check'].includes(e.status) && (e.end ?? e.start) > c.now);
   type Entry = { at: number; day: string; ev?: Ev; stay?: Ctx['trip']['cities'][number] };
   const list: Entry[] = [
     ...evs.filter((e) => e.status === 'booked').map((ev) => ({ at: ev.start, day: ev.day, ev })),
-    ...c.trip.cities.map((s) => ({ at: toInstant(s.stay.checkIn + 'T23:59', c.trip.timezone), day: s.stay.checkIn, stay: s })),
+    ...c.trip.cities.filter(() => show('stays')).map((s) => ({ at: toInstant(s.stay.checkIn + 'T23:59', c.trip.timezone), day: s.stay.checkIn, stay: s })),
   ];
   list.sort((a, b) => a.day.localeCompare(b.day) || (a.stay ? -1 : b.stay ? 1 : a.at - b.at));
-  const miss = missingFlights(c.trip, c.person);
+  const miss = show('travel') ? missingFlights(c.trip, c.person) : [];
   let last = '';
   return (
     <main>
       <h1>Bookings</h1>
+      <div class="filters" role="group" aria-label="Show">
+        {FILTERS.map(([id, label, icon]) => <button key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); window.scrollTo(0, 0); }}>{icon && <Icon n={icon} s={18} />}{label}</button>)}
+      </div>
       {(todo.length > 0 || miss.length > 0) && <section class="todo">
         <h2>Still to sort out</h2>
         {miss.map((m) => <Missing key={m.text} text={m.text} />)}
@@ -232,6 +252,7 @@ export function Bookings({ c }: { c: Ctx }) {
             <p class="eyebrow"><Icon n="stay" s={16} />Stay, until {dayLabel(s.checkOut)}</p><b class="name">{p.name}</b>
             <p>{s.checkInTime ? `Check in from ${s.checkInTime}` : 'Check-in time not known'}{s.checkOutTime ? `, out by ${s.checkOutTime}` : ''}</p>
             <Copy value={p.address} label="Address" c={c} />
+            <Stay c={c} place={s.place} />
           </section></div>;
         }
         const e = x.ev!, i = e.item;

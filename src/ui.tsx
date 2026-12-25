@@ -10,7 +10,7 @@ import * as store from './store';
 export interface Ctx {
   trip: Trip; person: string; now: number; events: Ev[];
   choice: string | null; setChoice(o: string | null): void;
-  open(e: Ev): void; toast(t: string): void; maps: 'apple' | 'google';
+  open(e: Ev): void; showCity(id: string): void; toast(t: string): void; maps: 'apple' | 'google';
 }
 
 const S: Record<Exclude<Status, 'none'>, [IconName, string]> = {
@@ -75,7 +75,9 @@ export function Sheet({ onClose, label, children }: { onClose(): void; label: st
 
 export function Detail({ e, c, onClose }: { e: Ev; c: Ctx; onClose(): void }) {
   const i = e.item, f = e.flight;
-  const places = destinations(c.trip, e, c.now).filter((d) => d.address);
+  const to = destinations(c.trip, e, c.now);
+  const places = to.filter((d) => d.address);
+  const other = c.maps === 'apple' ? 'google' : 'apple';
   return (
     <Sheet onClose={onClose} label={e.title}>
       <p class="eyebrow">{dayLabel(e.day)}{i?.option ? `, option ${i.option}` : ''}</p>
@@ -89,7 +91,10 @@ export function Detail({ e, c, onClose }: { e: Ev; c: Ctx; onClose(): void }) {
       {places.map((d) => <Copy key={d.address} value={d.address} label={d.label} c={c} />)}
       {i?.phone && <a class="plain wide" href={`tel:${i.phone.replace(/\s/g, '')}`}><Icon n="phone" />Call {i.phone}</a>}
       {(i?.notes || f?.notes) && <p class="notes">{i?.notes || f?.notes}</p>}
-      <Directions c={c} e={e} wide />
+      {to.length > 0 && <div class="foot">
+        <Directions c={c} e={e} wide />
+        {to.length === 1 && <a class="other" href={mapUrl(to[0].query, other)} target="_blank" rel="noopener">Open in {other === 'google' ? 'Google' : 'Apple'} Maps instead</a>}
+      </div>}
     </Sheet>
   );
 }
