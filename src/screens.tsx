@@ -136,6 +136,8 @@ export function Days({ c, day, setDay, today }: { c: Ctx; day: string; setDay(d:
   const evs = withOption(c.events, tab);
   const list = evs.filter((e) => e.day === day);
   const cur = nowState(c.trip, c.events, c.now, tab).view.current;
+  // The first day is shown early, while it is still the day before where the phone is.
+  const started = today !== c.trip.days[0].date || dateIn(c.now, Intl.DateTimeFormat().resolvedOptions().timeZone) >= today;
   const miss = missingFlights(c.trip, c.person).filter((m) => m.day === day);
   const reminders = c.trip.reminders.filter((r) => r.day === day && r.people.includes(c.person));
   return (
@@ -144,8 +146,8 @@ export function Days({ c, day, setDay, today }: { c: Ctx; day: string; setDay(d:
         {c.trip.days.map((d) => {
           const n = dayName(d.date), city = c.trip.cities.find((x) => x.id === d.city);
           return (
-            <button key={d.date} style={city ? `--accent:${city.accent}` : ''} aria-current={d.date === day ? 'date' : undefined} class={d.date === today ? 'today' : ''} onClick={() => setDay(d.date)}>
-              <small>{n.dow}</small><b>{n.num}</b><small>{d.date === today ? 'Today' : n.mon}</small>
+            <button key={d.date} style={city ? `--accent:${city.accent}` : ''} aria-current={d.date === day ? 'date' : undefined} class={started && d.date === today ? 'today' : ''} onClick={() => setDay(d.date)}>
+              <small>{n.dow}</small><b>{n.num}</b><small>{started && d.date === today ? 'Today' : n.mon}</small>
             </button>
           );
         })}

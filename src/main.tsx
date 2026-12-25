@@ -1,5 +1,5 @@
 import { render } from 'preact';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import './styles.css';
 import type { Trip } from './types';
 import { deriveKey, open as unseal, type Sealed } from './crypto';
@@ -112,7 +112,15 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
   const [extra, setExtra] = useState<'emergency' | 'notes' | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const toast = (t: string) => setMsg(t);
-  useEffect(() => { if (!msg) return; const id = setTimeout(() => setMsg(null), 3500); return () => clearTimeout(id); }, [msg]);
+  const toastBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!msg) return;
+    // A popover opened last sits above an open sheet. Older phones without popovers still show it in the page.
+    const box = toastBox.current!;
+    box.showPopover?.();
+    const id = setTimeout(() => setMsg(null), 3500);
+    return () => { clearTimeout(id); box.hidePopover?.(); };
+  }, [msg]);
   useEffect(() => startUpdates(toast), []);
 
   const events = useMemo(() => eventsFor(trip, person), [trip, person]);
@@ -168,7 +176,7 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
           {offset !== 0 && <button class="plain wide" onClick={() => setOffset(0)}>Back to the real time</button>}
         </Sheet>
       )}
-      <div class="toast" role="status">{msg && <span>{msg}</span>}</div>
+      <div class="toast" role="status" popover="manual" ref={toastBox}>{msg && <span>{msg}</span>}</div>
     </div>
   );
 }
