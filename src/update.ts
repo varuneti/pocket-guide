@@ -2,6 +2,7 @@ import * as store from './store';
 // The service worker fetches a new version in the background and takes over when it is complete.
 // We then reload: straight away if the person has not touched anything, otherwise when they next
 // leave or come back to the app, or tap the "Update" bar that shows in the meantime.
+export const UPDATED = 'Updated to the newest version';
 const EVERY = 2 * 60_000;
 let touched = false;
 let waiting = false;
@@ -37,7 +38,14 @@ if ('serviceWorker' in navigator) {
 const build = document.querySelector('meta[name="build"]')?.getAttribute('content') ?? '';
 export function startUpdates(toast: (t: string) => void, ready: () => void) {
   const last = store.get('build');
-  if (build && last !== build) { store.set('build', build); if (last) toast('Updated'); }
+  // The reload often happens while the app is hidden, so wait until someone can see the message.
+  const say = () => {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', say);
+    store.set('build', build);
+    if (last) toast(UPDATED);
+  };
+  if (build && last !== build) { document.addEventListener('visibilitychange', say); say(); }
   tell = ready;
   if (waiting) ready();
 }

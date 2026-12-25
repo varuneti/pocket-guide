@@ -9,7 +9,7 @@ import { Icon, type IconName } from './icons';
 import { Detail, Sheet, useClock, type Ctx } from './ui';
 import { Bookings, CityInfo, Days, Now } from './screens';
 import { Emergency, Links, NotesList } from './extras';
-import { startUpdates } from './update';
+import { UPDATED, startUpdates } from './update';
 import * as store from './store';
 
 const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
@@ -118,7 +118,7 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
     // A popover opened last sits above an open sheet. Older phones without popovers still show it in the page.
     const box = toastBox.current!;
     box.showPopover?.();
-    const id = setTimeout(() => setMsg(null), 3500);
+    const id = setTimeout(() => setMsg(null), msg === UPDATED ? 8000 : 3500);
     return () => { clearTimeout(id); box.hidePopover?.(); };
   }, [msg]);
   const [fresh, setFresh] = useState(false);
