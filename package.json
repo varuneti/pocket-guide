@@ -1,0 +1,23 @@
+{
+  "name": "pocket-guide",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && node scripts/seal.mjs",
+    "preview": "node scripts/serve.mjs",
+    "deploy": "npm run typecheck && npm test && npm run build && node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

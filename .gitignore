@@ -1,0 +1,15 @@
+# Private trip data. None of this may ever be pushed.
+private/
+trip.json
+*trip*.json
+DATA_NOTES.md
+euro-trip-app-prompt.md
+*prompt*.md
+*.pdf
+.env*
+*passphrase*
+*.key
+
+node_modules/
+dist/
+.DS_Store
