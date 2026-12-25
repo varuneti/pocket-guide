@@ -11,6 +11,7 @@
     "deploy": "npm run typecheck && npm test && npm run build && node scripts/deploy.mjs"
   },
   "dependencies": {
+    "pdfjs-dist": "^6.5.438",
     "preact": "^11.3.0"
   },
   "devDependencies": {

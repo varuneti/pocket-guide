@@ -1,0 +1,82 @@
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Ctx } from './ui';
+import type { Ev } from './plan';
+import { Icon } from './icons';
+import { TicketError, addTicket, removeTicket, useTickets, type Ticket } from './tickets';
+
+/** Opens the airline's own app. Phones without it land on the airline's site. */
+export function AppLink({ e, c }: { e: Ev; c: Ctx }) {
+  const app = c.trip.apps?.[e.item?.app ?? e.flight?.app ?? ''];
+  if (!app) return null;
+  return <div class="applink">
+    <a class="plain wide" href={app.open} target="_blank" rel="noopener noreferrer"><Icon n="plane" />Open the {app.name} app</a>
+    <a class="other" href={app.store} target="_blank" rel="noopener noreferrer">Did not open? Find it in the App Store</a>
+  </div>;
+}
+
+export const takesTicket = (e: Ev) => !!(e.flight || e.item?.transport);
+
+export function Tickets({ e }: { e: Ev }) {
+  const list = useTickets(e.id);
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  if (!takesTicket(e) || !list) return null;
+  const add = async (files: File[]) => {
+    setBusy(true); setErr('');
+    try { for (const f of files) await addTicket(e.id, f); }
+    catch (x) { setErr(x instanceof TicketError ? x.message : 'Could not add that file. Try again.'); }
+    setBusy(false);
+  };
+  return (
+    <section class="tickets">
+      {list.map((t, n) => <TicketButton key={t.id} t={t} label={list.length > 1 ? `Show ticket ${n + 1}` : 'Show ticket'} />)}
+      <button class="plain wide" disabled={busy} onClick={() => input.current!.click()}>
+        <Icon n="plus" />{busy ? 'Adding…' : list.length ? 'Add another ticket' : 'Add your ticket'}
+      </button>
+      <input ref={input} type="file" hidden multiple accept="application/pdf,image/png,image/jpeg" aria-label="Ticket file" onChange={(ev) => {
+        const files = [...ev.currentTarget.files!]; ev.currentTarget.value = '';
+        if (files.length) void add(files);
+      }} />
+      <p role="status" class={err ? 'err' : 'small'}>{err || 'A PDF or a picture. Saved on this phone only, and it opens offline.'}</p>
+    </section>
+  );
+}
+
+/** The saved tickets alone, for the Bookings list. */
+export function TicketButtons({ e }: { e: Ev }) {
+  const list = useTickets(e.id);
+  if (!takesTicket(e) || !list?.length) return null;
+  return <>{list.map((t, n) => <TicketButton key={t.id} t={t} label={list.length > 1 ? `Show ticket ${n + 1}` : 'Show ticket'} />)}</>;
+}
+
+function TicketButton({ t, label }: { t: Ticket; label: string }) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <button class="plain wide has-ticket" onClick={() => setOpen(true)}><Icon n="ticket" />{label}</button>
+    {open && <Viewer t={t} onClose={() => setOpen(false)} />}
+  </>;
+}
+
+function Viewer({ t, onClose }: { t: Ticket; onClose(): void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [big, setBig] = useState(false);
+  const [sure, setSure] = useState(false);
+  const urls = useMemo(() => t.pages.map((p) => URL.createObjectURL(new Blob([p.data], { type: p.type }))), [t]);
+  useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
+  useEffect(() => { ref.current!.showModal(); }, []);
+  return (
+    <dialog ref={ref} class="viewer" aria-label={t.name} onClose={(e) => { e.stopPropagation(); onClose(); }}>
+      <div class="viewer-bar">
+        <button class="plain" onClick={() => setBig(!big)}>{big ? 'Fit page' : 'Zoom in'}</button>
+        <button class="plain" onClick={() => ref.current!.close()}><Icon n="close" />Close</button>
+      </div>
+      <div class={big ? 'pages big' : 'pages'}>
+        {urls.map((u, n) => <img key={u} src={u} alt={`${t.name}, page ${n + 1} of ${urls.length}`} />)}
+        {sure
+          ? <div class="sure"><p>Remove it from this phone?</p><button class="plain" onClick={() => void removeTicket(t.id)}>Remove</button><button class="plain" onClick={() => setSure(false)}>Keep</button></div>
+          : <button class="plain wide" onClick={() => setSure(true)}>Remove this ticket</button>}
+      </div>
+    </dialog>
+  );
+}

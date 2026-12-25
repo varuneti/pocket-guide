@@ -7,13 +7,13 @@ export interface Item {
   type: Kind; status: Status; statusNote?: string; places: string[]; tier: string[];
   option?: string; people?: string[]; price?: string; codes?: Code[]; phone?: string;
   check?: string; alert?: string; suggested?: boolean;
-  transport?: 'train' | 'flight'; transportTo?: string;
+  transport?: 'train' | 'flight'; transportTo?: string; app?: string;
 }
 export interface Airport { code: string; city: string; terminal: string; tz: string }
 export interface Flight {
   id: string; people: string[]; day: string; airline: string; number: string;
   from: Airport; to: Airport; depart: string; arrive: string; status: Status;
-  code: string; notes?: string; warning?: string;
+  code: string; notes?: string; warning?: string; app?: string;
 }
 export interface Stay {
   place: string; checkIn: string; checkOut: string; checkInTime: string; checkOutTime: string;
@@ -37,7 +37,7 @@ export interface EmergencyInfo {
 export interface Trip {
   title: string; timezone: string;
   people: { id: string; name: string }[];
-  travelLegs: { needFlightTo: string; outDay: string; homeDay: string };
+  travelLegs: { needFlightTo: string; outDay: string; homeDay: string; home?: Record<string, string> };
   days: { date: string; title: string; city: string }[];
   cities: City[];
   options: { days: string[]; list: Option[] };
@@ -46,5 +46,7 @@ export interface Trip {
   places: Record<string, Place>;
   items: Item[];
   emergency?: EmergencyInfo;
+  /** Airline apps: `open` is a web address the app claims, `store` is its App Store page. */
+  apps?: Record<string, { name: string; open: string; store: string }>;
   links?: { label: string; url: string }[];
 }

@@ -78,10 +78,10 @@ export function nowState(trip: Trip, all: Ev[], now: number, choice: Choice): { 
 
 export function missingFlights(trip: Trip, person: string): { day: string; text: string }[] {
   const mine = trip.flights.filter((f) => f.people.includes(person));
-  const { needFlightTo, outDay, homeDay } = trip.travelLegs;
+  const { needFlightTo, outDay, homeDay, home } = trip.travelLegs;
   const out: { day: string; text: string }[] = [];
   if (!mine.some((f) => f.to.city === needFlightTo)) out.push({ day: outDay, text: `Your flight to ${needFlightTo}` });
-  if (!mine.some((f) => f.day === homeDay)) out.push({ day: homeDay, text: 'Your flight home' });
+  if (!mine.some((f) => f.day === homeDay)) out.push({ day: homeDay, text: home?.[person] ?? 'Your flight home' });
   return out;
 }
 

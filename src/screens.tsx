@@ -3,6 +3,7 @@ import type { Ctx } from './ui';
 import { Chip, Copy, Directions, FlightRoute, Notices, eventIcon, when } from './ui';
 import { Icon } from './icons';
 import { RowMarks } from './extras';
+import { TicketButtons } from './travel';
 import type { Ev, Split, View } from './plan';
 import { codesFor, endOf, mapUrl, missingFlights, nowState, withOption } from './plan';
 import { clock, countdown, dateIn, dayLabel, dayName, toInstant } from './time';
@@ -269,6 +270,7 @@ export function Bookings({ c }: { c: Ctx }) {
             <Chip status="booked" note={i?.price} />
             {i?.check && <small class="ask"><Icon n="ask" s={14} />Check before going</small>}
           </button>
+          <TicketButtons e={e} />
           {i && codes(i, c)}
           {p?.address && <Copy value={p.address} label={p.name} c={c} />}
         </section></div>;

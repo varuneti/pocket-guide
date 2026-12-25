@@ -197,3 +197,15 @@ textarea { width: 100%; min-height: 84px; padding: 12px 14px; border-radius: 14p
 .locals { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
 .call { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 12px; background: color-mix(in srgb, var(--text) 8%, transparent); }
 .call span { display: grid; min-width: 0; }
+
+/* Airline links and tickets. */
+.applink, .tickets { display: grid; gap: 8px; }
+.has-ticket { border-color: var(--accent); color: var(--accent); }
+.viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--ground); color: var(--text); }
+.viewer[open] { display: grid; grid-template-rows: auto 1fr; }
+.viewer-bar { display: flex; justify-content: space-between; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 16px 8px; }
+.pages { overflow: auto; overscroll-behavior: contain; padding: 0 8px calc(env(safe-area-inset-bottom) + 16px); }
+.pages img { display: block; width: 100%; margin-bottom: 10px; border-radius: 8px; background: #fff; }
+.pages.big img { width: 230%; }
+.pages > .wide, .sure { position: sticky; left: 0; }
+.sure { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
