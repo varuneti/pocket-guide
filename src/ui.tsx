@@ -7,6 +7,7 @@ import { Icon, kindIcon, type IconName } from './icons';
 import { clock, dayLabel, span } from './time';
 import { Mine } from './extras';
 import { AppLink, CheckInStatus, Tickets } from './travel';
+import { android } from './platform';
 import * as store from './store';
 
 export interface Ctx {
@@ -99,7 +100,7 @@ export function Detail({ e, c, onClose }: { e: Ev; c: Ctx; onClose(): void }) {
       <Mine e={e} c={c} />
       {to.length > 0 && <div class="foot">
         <Directions c={c} e={e} wide />
-        {to.length === 1 && <a class="other" href={mapUrl(to[0].query, other)} target="_blank" rel="noopener">Open in {other === 'google' ? 'Google' : 'Apple'} Maps instead</a>}
+        {to.length === 1 && !android && <a class="other" href={mapUrl(to[0].query, other)} target="_blank" rel="noopener">Open in {other === 'google' ? 'Google' : 'Apple'} Maps instead</a>}
       </div>}
     </Sheet>
   );

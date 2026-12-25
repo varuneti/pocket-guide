@@ -218,3 +218,5 @@ textarea { width: 100%; min-height: 84px; padding: 12px 14px; border-radius: 14p
 .checkin-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 .pair > * { min-height: 50px; padding: 0 12px; }
+/* Keeps a focused control clear of the pinned Directions button. */
+.sheet { scroll-padding-bottom: 150px; }

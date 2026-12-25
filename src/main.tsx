@@ -10,6 +10,7 @@ import { Detail, Sheet, useClock, type Ctx } from './ui';
 import { Bookings, CityInfo, Days, Now } from './screens';
 import { Emergency, Links, NotesList } from './extras';
 import { UPDATED, startUpdates } from './update';
+import { android, askInstall, onInstallable } from './platform';
 import * as store from './store';
 
 const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
@@ -51,6 +52,20 @@ const Welcome = ({ title, children }: { title: string; children: preact.Componen
 );
 
 function Install({ onSkip }: { onSkip(): void }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => onInstallable(() => setReady(true)), []);
+  if (android) return (
+    <Welcome title="Install it first">
+      <p>It opens faster from your Home screen and works without signal.</p>
+      {ready && <button class="pick" onClick={() => { setReady(false); void askInstall(); }}>Install</button>}
+      <ol class="steps">
+        <li><Icon n="more" s={26} /><span>{ready ? 'If that button does nothing, tap' : 'In Chrome, tap'} <b>⋮</b> next to the address.</span></li>
+        <li><Icon n="plus" s={26} /><span>Tap <b>Install and create shortcut</b> or <b>Add to Home screen</b>, then <b>Install</b>.</span></li>
+        <li><Icon n="now" s={26} /><span>Open <b>Pocket Guide</b> from your Home screen while you still have signal.</span></li>
+      </ol>
+      <button class="plain wide" onClick={onSkip}>Use it in the browser instead</button>
+    </Welcome>
+  );
   return (
     <Welcome title="Add to Home Screen first">
       <p>It opens faster from there and works without signal.</p>
@@ -106,7 +121,7 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
   const [tab, setTab] = useState<Tab>('now');
   const saved = store.get('choice');
   const [choice, setChoiceState] = useState(trip.options.list.some((o) => o.id === saved) ? saved : null);
-  const [maps, setMapsState] = useState<'apple' | 'google'>(store.get('maps') === 'google' ? 'google' : 'apple');
+  const [maps, setMapsState] = useState<'apple' | 'google'>(android || store.get('maps') === 'google' ? 'google' : 'apple');
   const [detail, setDetail] = useState<Ev | null>(null);
   const [settings, setSettings] = useState(false);
   const [extra, setExtra] = useState<'emergency' | 'notes' | null>(null);
@@ -168,8 +183,8 @@ function Main({ trip, person, setPerson }: { trip: Trip; person: string; setPers
           <Links c={c} />
           <h2>You are</h2>
           <div class="people">{trip.people.map((p) => <button key={p.id} aria-pressed={p.id === person} onClick={() => { setPerson(p.id); setDay(null); }}>{p.name}</button>)}</div>
-          <h2>Open directions in</h2>
-          <div class="people">{(['apple', 'google'] as const).map((m) => <button key={m} aria-pressed={maps === m} onClick={() => { store.set('maps', m); setMapsState(m); }}>{m === 'apple' ? 'Apple Maps' : 'Google Maps'}</button>)}</div>
+          {!android && <h2>Open directions in</h2>}
+          {!android && <div class="people">{(['apple', 'google'] as const).map((m) => <button key={m} aria-pressed={maps === m} onClick={() => { store.set('maps', m); setMapsState(m); }}>{m === 'apple' ? 'Apple Maps' : 'Google Maps'}</button>)}</div>}
           <h2>Try another time</h2>
           <label class="small" for="at">See what the app will show at a moment in the trip, in European time. It resets when you close the app.</label>
           <input id="at" type="datetime-local" min="2026-01-01T00:00" onChange={(e) => {

@@ -41,6 +41,8 @@ export interface EmergencyInfo {
   number: string; numberText: string; missions: Mission[];
   helpline: { label: string; phone: string; note: string }; source: string;
 }
+/** `open` is a web address the app claims, `store` its App Store page, `android` its package name. */
+export interface App { name: string; open: string; store: string; android: string }
 export interface Trip {
   title: string; timezone: string;
   people: { id: string; name: string }[];
@@ -53,7 +55,6 @@ export interface Trip {
   places: Record<string, Place>;
   items: Item[];
   emergency?: EmergencyInfo;
-  /** Airline apps: `open` is a web address the app claims, `store` is its App Store page. */
-  apps?: Record<string, { name: string; open: string; store: string }>;
+  apps?: Record<string, App>;
   links?: { label: string; url: string }[];
 }

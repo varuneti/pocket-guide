@@ -16,8 +16,14 @@ function fold(line: string): string {
   return out;
 }
 
+export interface Alarm { id: string; at: number; title: string; notes: string; url?: string }
+/** The same event as a Google Calendar link. It needs signal, and rings by that calendar's own default. */
+export const googleEvent = (x: Alarm) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+  action: 'TEMPLATE', text: x.title, details: x.notes, dates: `${stamp(x.at)}/${stamp(x.at + 15 * 60_000)}`,
+});
+
 /** One event with an alarm at its start. Times are in UTC, so they are right wherever the phone is. */
-export function eventFile(x: { id: string; at: number; title: string; notes: string; url?: string }, now: number): string {
+export function eventFile(x: Alarm, now: number): string {
   return [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pocket Guide//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT', `UID:${x.id}@pocket-guide`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(x.at)}`, `DTEND:${stamp(x.at + 15 * 60_000)}`,

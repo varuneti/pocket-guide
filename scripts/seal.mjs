@@ -32,7 +32,7 @@ trip.flights.forEach((f) => { add(f.number); add(f.number.replace(' ', '')); add
 trip.cities.forEach((x) => { add(x.name); add(x.stay.doorCode); add(x.stay.wifiName); add(x.stay.wifiPassword); });
 trip.days.forEach((d) => add(d.date));
 (trip.links ?? []).forEach((l) => { add(l.url); add(l.url.split('/d/')[1]?.split('/')[0]); });
-Object.values(trip.apps ?? {}).forEach((a) => { add(a.name); add(a.open); add(a.store); });
+Object.values(trip.apps ?? {}).forEach((a) => { add(a.name); add(a.open); add(a.store); add(a.android); });
 (trip.emergency?.missions ?? []).forEach((m) => { add(m.country); add(m.address); add(m.phone); add(m.afterHours); });
 const generic = new Set(['lunch', 'dinner', 'brunch', 'coffee', 'home', 'alarm', 'security', 'forum', 'free']);
 // The PDF library is public code with words of its own, so only what is not in its source counts there.

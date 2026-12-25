@@ -3,7 +3,8 @@ import type { Ctx } from './ui';
 import type { Ev } from './plan';
 import { checkInAt, openCheckIns } from './plan';
 import { clock, countdown, dateIn, dayLabel, toInstant } from './time';
-import { eventFile, prepare } from './calendar';
+import { eventFile, googleEvent, prepare } from './calendar';
+import { android, appLink, storeLink, storeName } from './platform';
 import * as local from './local';
 import { Icon } from './icons';
 import { holdUpdates, updateWaiting } from './update';
@@ -14,8 +15,8 @@ export function AppLink({ e, c }: { e: Ev; c: Ctx }) {
   const apps = (e.item?.app ?? e.flight?.app ?? []).flatMap((id) => c.trip.apps?.[id] ?? []);
   if (!apps.length) return null;
   return <div class="applink">
-    {apps.map((a) => <a class="plain wide" key={a.name} href={a.open} target="_blank" rel="noopener noreferrer"><Icon n="plane" />Open the {a.name} app</a>)}
-    <a class="other" href={apps[0].store} target="_blank" rel="noopener noreferrer">Did not open? Find {apps.length > 1 ? apps[0].name : 'it'} in the App Store</a>
+    {apps.map((a) => <a class="plain wide" key={a.name} {...appLink(a)}><Icon n="plane" />Open the {a.name} app</a>)}
+    <a class="other" href={storeLink(apps[0])} target="_blank" rel="noopener noreferrer">Did not open? Find {apps.length > 1 ? apps[0].name : 'it'} in the {storeName}</a>
   </div>;
 }
 
@@ -28,7 +29,7 @@ const setCheckedIn = (e: Ev, on: boolean, c: Ctx) => {
 function CheckInButtons({ e, c }: { e: Ev; c: Ctx }) {
   const app = c.trip.apps?.[checkInAt(e, c.now)!.rule.app];
   return <div class="pair">
-    {app && <a class="pick" href={app.open} target="_blank" rel="noopener noreferrer">Open {app.name}</a>}
+    {app && <a class="pick" {...appLink(app)}>Open {app.name}</a>}
     <button class="plain" onClick={() => setCheckedIn(e, true, c)}><Icon n="check" />Checked in</button>
   </div>;
 }
@@ -53,20 +54,22 @@ function CalendarAlarm({ e, c }: { e: Ev; c: Ctx }) {
   const { rule } = checkInAt(e, c.now)!;
   const at = rule.remind ? toInstant(rule.remind, e.startZone) : 0;
   const app = c.trip.apps?.[rule.app];
-  const file = eventFile({
+  const event = {
     id: `checkin-${e.id}`, at, title: `Check in: ${e.title}`, url: app?.open,
     notes: `Leaves ${dayLabel(dateIn(e.start, e.startZone))} at ${clock(e.start, e.startZone)}${zoneName(e)}.`,
-  }, c.now);
+  };
+  const file = eventFile(event, c.now);
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => { void prepare(e, file).then(setUrl).catch(() => {}); }, [e.id]);
   if (c.now >= at) return null;
   const share = new File([file], 'check-in.ics', { type: 'text/calendar' });
   const canShare = !!navigator.canShare?.({ files: [share] });
-  if (!url && !canShare) return null;
+  if (!url && !canShare && !android) return null;
   return <div class="applink">
     {url && <a class="plain wide" href={url}><Icon n="days" />Add to Calendar</a>}
-    <p class="small">Your phone will alert you {dayLabel(dateIn(at, e.startZone))} at {clock(at, e.startZone)}{zoneName(e)}.</p>
-    {canShare && <button class="other" onClick={() => void navigator.share({ files: [share] }).catch(() => {})}>{url ? 'Did not work? Share the event instead' : 'Share the calendar event'}</button>}
+    <p class="small">Your phone will alert you {dayLabel(dateIn(at, e.startZone))} at {clock(at, e.startZone)}{zoneName(e)}.{android && url ? ' Open the file that downloads to add it.' : ''}</p>
+    {android && <a class="other" href={googleEvent(event)} target="_blank" rel="noopener noreferrer">{url ? 'Did not work? Use Google Calendar online' : 'Add it in Google Calendar'}</a>}
+    {canShare && !android && <button class="other" onClick={() => void navigator.share({ files: [share] }).catch(() => {})}>{url ? 'Did not work? Share the event instead' : 'Share the calendar event'}</button>}
   </div>;
 }
 
