@@ -26,6 +26,10 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(BASE)) return;
+  if (url.pathname.startsWith(BASE + 'calendar/')) {
+    e.respondWith(caches.open('guide-calendar').then((c) => c.match(url.pathname)).then((hit) => hit || new Response('Not found', { status: 404 })));
+    return;
+  }
   const path = e.request.mode === 'navigate' ? BASE + 'index.html' : url.pathname;
   e.respondWith(caches.open(CACHE).then((c) => c.match(path)).then((hit) => hit || fetch(e.request)));
 });

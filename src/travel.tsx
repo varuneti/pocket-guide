@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Ctx } from './ui';
 import type { Ev } from './plan';
 import { checkInAt, openCheckIns } from './plan';
-import { clock, countdown, dateIn, dayLabel } from './time';
+import { clock, countdown, dateIn, dayLabel, toInstant } from './time';
+import { eventFile, prepare } from './calendar';
 import * as local from './local';
 import { Icon } from './icons';
 import { holdUpdates, updateWaiting } from './update';
@@ -18,6 +19,8 @@ export function AppLink({ e, c }: { e: Ev; c: Ctx }) {
   </div>;
 }
 
+/** Always said out loud, since the phone may be in another zone than the flight. */
+const zoneName = (e: Ev) => ` ${e.flight ? e.flight.from.city : 'European'} time`;
 const checkedIn = (e: Ev) => local.isDone('checkin:' + e.id);
 const setCheckedIn = (e: Ev, on: boolean, c: Ctx) => {
   if (!local.setDone('checkin:' + e.id, on)) c.toast('This phone would not save that.');
@@ -38,11 +41,33 @@ export function CheckInReminders({ c }: { c: Ctx }) {
       <button class="hit" onClick={() => c.open(e)}>
         <p class="eyebrow">Check in now</p>
         <h2>{e.title}</h2>
-        <p>Leaves {dayLabel(dateIn(e.start, e.startZone))} at {clock(e.start, e.startZone)}, in {countdown(e.start - c.now)}</p>
+        <p>Leaves {dayLabel(dateIn(e.start, e.startZone))} at {clock(e.start, e.startZone)}{zoneName(e)}, in {countdown(e.start - c.now)}</p>
       </button>
       <CheckInButtons e={e} c={c} />
     </section>
   ))}</>;
+}
+
+/** A real alarm from the phone's own calendar, which rings even while the app is closed. */
+function CalendarAlarm({ e, c }: { e: Ev; c: Ctx }) {
+  const { rule } = checkInAt(e, c.now)!;
+  const at = rule.remind ? toInstant(rule.remind, e.startZone) : 0;
+  const app = c.trip.apps?.[rule.app];
+  const file = eventFile({
+    id: `checkin-${e.id}`, at, title: `Check in: ${e.title}`, url: app?.open,
+    notes: `Leaves ${dayLabel(dateIn(e.start, e.startZone))} at ${clock(e.start, e.startZone)}${zoneName(e)}.`,
+  }, c.now);
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => { void prepare(e, file).then(setUrl).catch(() => {}); }, [e.id]);
+  if (c.now >= at) return null;
+  const share = new File([file], 'check-in.ics', { type: 'text/calendar' });
+  const canShare = !!navigator.canShare?.({ files: [share] });
+  if (!url && !canShare) return null;
+  return <div class="applink">
+    {url && <a class="plain wide" href={url}><Icon n="days" />Add to Calendar</a>}
+    <p class="small">Your phone will alert you {dayLabel(dateIn(at, e.startZone))} at {clock(at, e.startZone)}{zoneName(e)}.</p>
+    {canShare && <button class="other" onClick={() => void navigator.share({ files: [share] }).catch(() => {})}>{url ? 'Did not work? Share the event instead' : 'Share the calendar event'}</button>}
+  </div>;
 }
 
 /** On the flight itself: when check-in opens, or whether it is done. */
@@ -55,7 +80,8 @@ export function CheckInStatus({ e, c }: { e: Ev; c: Ctx }) {
   return <section class="checkin-box">
     {x.state === 'open'
       ? <><p><b>Online check-in is open.</b> {x.rule.note}</p><CheckInButtons e={e} c={c} /></>
-      : <p><b>Check-in opens {dayLabel(dateIn(x.opens, e.startZone))} at {clock(x.opens, e.startZone)}</b>{e.flight ? ` ${e.flight.from.city} time` : ''}. {x.rule.note} A reminder will show on Now.</p>}
+      : <p><b>Check-in opens {dayLabel(dateIn(x.opens, e.startZone))} at {clock(x.opens, e.startZone)}</b>{zoneName(e)}. {x.rule.note} A reminder will show on Now.</p>}
+    <CalendarAlarm e={e} c={c} />
   </section>;
 }
 

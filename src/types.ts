@@ -13,8 +13,9 @@ export interface Item {
   /** Offer the ticket button on something that is neither a train nor a flight. */
   ticket?: boolean;
 }
-/** Online check-in, in hours before departure. `app` is a key into `apps`. */
-export interface CheckIn { opens: number; closes: number; app: string; note?: string }
+/** Online check-in, in hours before departure. `app` is a key into `apps`.
+ *  `remind` is when a calendar alarm should ring, in the departure city's time. */
+export interface CheckIn { opens: number; closes: number; app: string; note?: string; remind?: string }
 export interface Airport { code: string; city: string; terminal: string; tz: string }
 export interface Flight {
   id: string; people: string[]; day: string; airline: string; number: string;
